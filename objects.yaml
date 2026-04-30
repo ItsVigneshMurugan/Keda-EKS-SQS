@@ -1,0 +1,32 @@
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: sqs-trigger-auth
+  namespace: my-worker-namespace
+spec:
+  podIdentity:
+    provider: aws
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: sqs-scaledobject
+  namespace: my-worker-namespace
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: my-worker
+  pollingInterval:  10   # check queue depth every 10s
+  cooldownPeriod:   60   # wait 60s before scaling in
+  minReplicaCount:  1
+  maxReplicaCount:  10
+  triggers:
+  - type: aws-sqs-queue
+    name: sqs-trigger
+    authenticationRef:
+      name: sqs-trigger-auth   # references the TriggerAuthentication created above
+    metadata:
+      queueURL: https://sqs.<region>.amazonaws.com/<account-id>/my-worker-queue
+      queueLength: "5"   # target messages per replica
+      awsRegion: <region>

@@ -1,0 +1,14 @@
+repositories:
+  - name: kedacore
+    url: https://kedacore.github.io/charts
+
+releases:
+  - name: keda
+    namespace: keda
+    chart: kedacore/keda
+    version: 2.18.3
+    installed: true
+    createNamespace: true
+    timeout: 300
+    values:
+      - keda.values.yaml.gotmpl
